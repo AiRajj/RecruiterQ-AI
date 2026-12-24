@@ -1,0 +1,1 @@
+{"description":"RecruiterQ-AI — The AI Teleprompter for Recruiters. Dependency-free static web app; generation is local and rule-based in this MVP.","engines":{"node":">=18"},"name":"recruiterq-ai","private":true,"scripts":{"serve":"python3 -m http.server 8080","test":"node --test tests/*.test.js"},"version":"0.1.0"}

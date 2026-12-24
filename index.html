@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RecruiterQ-AI — The AI Teleprompter for Recruiters</title>
+  <meta name="description" content="RecruiterQ-AI turns a job description and candidate highlights into a teleprompter-ready interview script, with live notes, a scorecard, and Markdown export. Runs fully in your browser.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#setup-heading">Skip to interview setup</a>
+
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">RQ</div>
+      <div>
+        <h1>RecruiterQ-AI</h1>
+        <p class="tagline">The AI Teleprompter for Recruiters</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button type="button" id="btn-sample" class="btn btn-ghost">Load sample data</button>
+      <button type="button" id="btn-teleprompter" class="btn btn-primary">▶ Start teleprompter</button>
+    </div>
+  </header>
+
+  <p class="engine-note" role="note">
+    MVP note: question generation runs <strong>locally in your browser</strong> using
+    rule-based templates and keyword matching — no backend, no API key, and nothing
+    you type leaves this device. Notes and scores are saved in your browser only.
+  </p>
+
+  <main class="layout">
+    <div class="column column-left">
+      <section class="card" aria-labelledby="setup-heading">
+        <h2 id="setup-heading">1 · Interview setup</h2>
+        <form id="setup-form" novalidate>
+          <div class="field-grid">
+            <div class="field">
+              <label for="candidate-name">Candidate name</label>
+              <input id="candidate-name" name="candidateName" type="text" autocomplete="off" placeholder="e.g. Priya Sharma">
+            </div>
+            <div class="field">
+              <label for="role">Role</label>
+              <input id="role" name="role" type="text" autocomplete="off" placeholder="e.g. Registered Nurse — ICU">
+            </div>
+            <div class="field">
+              <label for="company">Company</label>
+              <input id="company" name="company" type="text" autocomplete="off" placeholder="e.g. TRITAL Care">
+            </div>
+            <div class="field">
+              <label for="interview-type">Interview type</label>
+              <select id="interview-type" name="interviewType">
+                <option value="screening">Screening (~30 min)</option>
+                <option value="technical">Technical (~60 min)</option>
+                <option value="behavioural">Behavioural (~45 min)</option>
+                <option value="healthcare">Healthcare (~45 min)</option>
+                <option value="sales">Sales (~45 min)</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="job-description">Job description</label>
+            <textarea id="job-description" name="jobDescription" rows="6"
+              placeholder="Paste the job description. Skills mentioned here become tailored questions; skills missing from the highlights become gap checks."></textarea>
+          </div>
+          <div class="field">
+            <label for="highlights">Candidate highlights / resume notes</label>
+            <textarea id="highlights" name="highlights" rows="5"
+              placeholder="Paste resume highlights or your screening notes. Skills found here get depth-check questions."></textarea>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Generate interview script</button>
+            <button type="button" id="btn-clear" class="btn btn-ghost">Clear saved data</button>
+          </div>
+        </form>
+        <p id="status" class="status" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="card" aria-labelledby="notes-heading">
+        <h2 id="notes-heading">3 · Live notes &amp; scorecard</h2>
+        <div class="field">
+          <label for="live-notes">Live notes</label>
+          <textarea id="live-notes" rows="6" placeholder="Type while the candidate talks. Saved automatically in this browser."></textarea>
+        </div>
+
+        <fieldset class="ratings">
+          <legend>Ratings (1–5)</legend>
+          <div class="rating-row">
+            <label for="rating-communication">Communication</label>
+            <input id="rating-communication" data-rating="communication" type="range" min="0" max="5" step="1" value="0">
+            <output id="rating-communication-out" for="rating-communication">—</output>
+          </div>
+          <div class="rating-row">
+            <label for="rating-role-fit">Role fit / technical depth</label>
+            <input id="rating-role-fit" data-rating="roleFit" type="range" min="0" max="5" step="1" value="0">
+            <output id="rating-role-fit-out" for="rating-role-fit">—</output>
+          </div>
+          <div class="rating-row">
+            <label for="rating-problem-solving">Problem-solving</label>
+            <input id="rating-problem-solving" data-rating="problemSolving" type="range" min="0" max="5" step="1" value="0">
+            <output id="rating-problem-solving-out" for="rating-problem-solving">—</output>
+          </div>
+          <div class="rating-row">
+            <label for="rating-motivation">Motivation &amp; culture</label>
+            <input id="rating-motivation" data-rating="motivation" type="range" min="0" max="5" step="1" value="0">
+            <output id="rating-motivation-out" for="rating-motivation">—</output>
+          </div>
+        </fieldset>
+
+        <div class="field">
+          <label for="strengths">Strengths</label>
+          <textarea id="strengths" rows="3" placeholder="Evidence-backed strengths…"></textarea>
+        </div>
+        <div class="field">
+          <label for="concerns">Concerns</label>
+          <textarea id="concerns" rows="3" placeholder="Risks, gaps, things to verify…"></textarea>
+        </div>
+        <div class="field">
+          <label for="decision">Decision</label>
+          <select id="decision">
+            <option value="">Not recorded yet</option>
+            <option>Strong advance</option>
+            <option>Advance to next round</option>
+            <option>Hold — need more evidence</option>
+            <option>Reject</option>
+          </select>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" id="btn-copy-summary" class="btn btn-primary">Copy summary (Markdown)</button>
+          <button type="button" id="btn-download-summary" class="btn btn-ghost">Download .md</button>
+        </div>
+      </section>
+    </div>
+
+    <div class="column column-right">
+      <section class="card script-card" aria-labelledby="script-heading">
+        <div class="script-head">
+          <h2 id="script-heading">2 · Your interview script</h2>
+          <p id="script-meta" class="script-meta"></p>
+        </div>
+        <div id="skill-chips" class="skill-chips" aria-label="Detected skills"></div>
+        <div id="script-sections"></div>
+        <p class="hint">
+          Tip: press <kbd>▶ Start teleprompter</kbd> for a large-print, auto-scrolling
+          view you can read while keeping eye contact. In teleprompter mode:
+          <kbd>Space</kbd> play/pause, <kbd>↑</kbd>/<kbd>↓</kbd> scroll,
+          <kbd>←</kbd>/<kbd>→</kbd> jump section, <kbd>Esc</kbd> exit.
+        </p>
+      </section>
+    </div>
+  </main>
+
+  <footer class="app-footer">
+    <p>RecruiterQ-AI MVP · Runs fully offline in your browser · Your data never leaves this device.</p>
+  </footer>
+
+  <!-- Teleprompter overlay -->
+  <div id="teleprompter" class="teleprompter" hidden role="dialog" aria-modal="true" aria-label="Teleprompter">
+    <div class="tp-toolbar">
+      <div class="tp-group">
+        <button type="button" id="tp-play" class="btn btn-primary" aria-pressed="false">▶ Play</button>
+        <button type="button" id="tp-reset-timer" class="btn btn-ghost-light">Reset timer</button>
+        <span class="tp-timer" aria-label="Elapsed time"><span id="tp-elapsed">00:00</span></span>
+      </div>
+      <div class="tp-group tp-sliders">
+        <label>Speed
+          <input id="tp-speed" type="range" min="1" max="10" step="1" value="3" aria-label="Scroll speed">
+        </label>
+        <label>Text size
+          <input id="tp-font" type="range" min="20" max="56" step="2" value="34" aria-label="Text size">
+        </label>
+        <label class="tp-check">
+          <input id="tp-mirror" type="checkbox"> Mirror
+        </label>
+      </div>
+      <div class="tp-group">
+        <label class="tp-jump-label">Jump to
+          <select id="tp-jump" aria-label="Jump to section"></select>
+        </label>
+        <button type="button" id="tp-exit" class="btn btn-ghost-light">✕ Exit (Esc)</button>
+      </div>
+    </div>
+    <div id="tp-scroll" class="tp-scroll" tabindex="0" aria-label="Teleprompter script. Use space to play or pause, arrow keys to scroll and jump sections.">
+      <div id="tp-content" class="tp-content"></div>
+    </div>
+    <p class="tp-keys">Space play/pause · ↑ ↓ scroll · ← → section · Esc exit</p>
+  </div>
+
+  <script src="generator.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
