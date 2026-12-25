@@ -10,6 +10,11 @@
 (function (global) {
   "use strict";
 
+  // Browser: healthcare-packs.js is loaded first. Node: required directly.
+  var PACKS_API = typeof module !== "undefined" && module.exports
+    ? require("./healthcare-packs.js")
+    : global.RecruiterQHealthcarePacks;
+
   var INTERVIEW_TYPES = {
     screening: {
       label: "Screening",
@@ -236,7 +241,7 @@
 
   /*
    * Generate a complete interview script.
-   * input: { candidateName, role, company, interviewType,
+   * input: { candidateName, role, company, interviewType, healthcareRole,
    *          jobDescription, highlights }
    * Returns { meta, sections: [{ id, title, minutes, lines: [{text, note}] }],
    *           matchedSkills, gaps }
@@ -277,7 +282,17 @@
       return { text: fill(q, vars), note: "Core " + type.label.toLowerCase() + " question — focus: " + type.focus + "." };
     });
 
-    matched.slice(0, 4).forEach(function (s) {
+    // A role pack replaces the generic licence question (the last core one)
+    // and trims keyword questions so the script still fits the time budget.
+    var pack = typeKey === "healthcare"
+      ? PACKS_API.getHealthcarePack(input.healthcareRole, input.role, input.jobDescription)
+      : null;
+    var limits = pack ? { matched: 2, gaps: 2, strengths: 1 } : { matched: 4, gaps: 3, strengths: 2 };
+    if (pack) {
+      mustAsk = [mustAsk[0]].concat(pack.lines, mustAsk.slice(1, -1));
+    }
+
+    matched.slice(0, limits.matched).forEach(function (s) {
       var skill = skillByKey(s.key);
       mustAsk.push({
         text: skill.question,
@@ -285,7 +300,7 @@
       });
     });
 
-    gaps.slice(0, 3).forEach(function (s) {
+    gaps.slice(0, limits.gaps).forEach(function (s) {
       var skill = skillByKey(s.key);
       mustAsk.push({
         text: "The role leans on " + s.label + ", which I didn't see highlighted in your background. Where have you touched it, and how would you get up to speed?",
@@ -293,7 +308,7 @@
       });
     });
 
-    strengths.slice(0, 2).forEach(function (s) {
+    strengths.slice(0, limits.strengths).forEach(function (s) {
       var skill = skillByKey(s.key);
       mustAsk.push({
         text: skill.question,
@@ -324,6 +339,7 @@
         text: "Watch for: any willingness to work outside scope of practice or skip credential checks.",
         note: "Non-negotiable in healthcare hiring — probe directly and document the answer."
       });
+      if (pack) redFlags.push(pack.redFlag);
     }
     if (typeKey === "sales") {
       redFlags.push({
@@ -355,6 +371,7 @@
         company: vars.company,
         interviewType: typeKey,
         interviewTypeLabel: type.label,
+        healthcarePack: pack ? pack.label + (pack.unitLabel ? " · " + pack.unitLabel : "") : null,
         totalMinutes: total,
         focus: type.focus,
         generatedAt: new Date().toISOString(),
@@ -384,6 +401,7 @@
     lines.push("");
     lines.push("- Role: " + interview.meta.role + " at " + interview.meta.company);
     lines.push("- Interview type: " + interview.meta.interviewTypeLabel + " (~" + interview.meta.totalMinutes + " min)");
+    if (interview.meta.healthcarePack) lines.push("- Question pack: " + interview.meta.healthcarePack);
     lines.push("- Decision: " + clean(notes.decision, "not recorded"));
     if (interview.matchedSkills.length) {
       lines.push("- Matched skills: " + interview.matchedSkills.map(function (s) { return s.label; }).join(", "));

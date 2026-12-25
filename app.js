@@ -12,7 +12,7 @@
   var els = {};
   [
     "setup-form", "candidate-name", "role", "company", "interview-type",
-    "job-description", "highlights", "status", "btn-sample", "btn-clear",
+    "healthcare-role", "healthcare-role-field", "job-description", "highlights", "status", "btn-sample", "btn-clear",
     "btn-teleprompter", "script-meta", "skill-chips", "script-sections",
     "live-notes", "strengths", "concerns", "decision",
     "btn-copy-summary", "btn-download-summary",
@@ -33,6 +33,7 @@
       role: els.role.value,
       company: els.company.value,
       interviewType: els["interview-type"].value,
+      healthcareRole: els["healthcare-role"].value,
       jobDescription: els["job-description"].value,
       highlights: els.highlights.value
     };
@@ -78,6 +79,7 @@
     els.role.value = setup.role || "";
     els.company.value = setup.company || "";
     els["interview-type"].value = setup.interviewType || "screening";
+    els["healthcare-role"].value = setup.healthcareRole || "auto";
     els["job-description"].value = setup.jobDescription || "";
     els.highlights.value = setup.highlights || "";
   }
@@ -135,6 +137,7 @@
     els["script-meta"].textContent =
       interview.meta.candidateName + " · " + interview.meta.role + " at " +
       interview.meta.company + " · " + interview.meta.interviewTypeLabel +
+      (interview.meta.healthcarePack ? " · Pack: " + interview.meta.healthcarePack : "") +
       " · ~" + interview.meta.totalMinutes + " min · Focus: " + interview.meta.focus;
 
     els["script-sections"].innerHTML = interview.sections.map(function (section) {
@@ -154,6 +157,7 @@
   }
 
   function generate(announce) {
+    els["healthcare-role-field"].hidden = els["interview-type"].value !== "healthcare";
     currentInterview = G.generateInterview(readSetup());
     renderScript(currentInterview);
     saveState();
@@ -387,7 +391,7 @@
 
   // Regenerate (debounced) as the recruiter edits, so the script stays live.
   var regenTimer = null;
-  ["candidate-name", "role", "company", "interview-type", "job-description", "highlights"]
+  ["candidate-name", "role", "company", "interview-type", "healthcare-role", "job-description", "highlights"]
     .forEach(function (id) {
       els[id].addEventListener("input", function () {
         clearTimeout(regenTimer);

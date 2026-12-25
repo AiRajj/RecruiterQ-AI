@@ -58,6 +58,17 @@
                 <option value="sales">Sales (~45 min)</option>
               </select>
             </div>
+            <div class="field" id="healthcare-role-field" hidden>
+              <label for="healthcare-role">Healthcare question pack</label>
+              <select id="healthcare-role" name="healthcareRole">
+                <option value="auto">Auto-detect from role</option>
+                <option value="rn">RN</option>
+                <option value="lpn">LPN / LVN</option>
+                <option value="cna">CNA</option>
+                <option value="allied">Allied health</option>
+                <option value="none">General healthcare only</option>
+              </select>
+            </div>
           </div>
           <div class="field">
             <label for="job-description">Job description</label>
@@ -188,6 +199,7 @@
     <p class="tp-keys">Space play/pause · ↑ ↓ scroll · ← → section · Esc exit</p>
   </div>
 
+  <script src="healthcare-packs.js"></script>
   <script src="generator.js"></script>
   <script src="app.js"></script>
 </body>

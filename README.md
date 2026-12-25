@@ -26,6 +26,10 @@ landing page, and it runs entirely in the browser.
   missing from the highlights become honest gap checks; candidate strengths
   get exploration questions. Each question carries a "listen for" note.
   Skill chips show matched / gap / strength detections at a glance.
+- **Healthcare question packs** — RN, LPN/LVN, CNA, and Allied packs covering
+  licence, certifications, shifts, and unit or discipline experience. The pack
+  and unit are detected from the role title (then the job description), or
+  picked by hand. If the text is ambiguous, the general questions are used.
 - **Teleprompter mode** — large, readable script with:
   - play/pause auto-scroll with speed control,
   - font-size control,
@@ -92,8 +96,9 @@ index.html              App shell: setup form, script preview, notes/scorecard,
                         teleprompter overlay
 styles.css              All styling (responsive, accessible, teleprompter)
 app.js                  UI wiring, teleprompter engine, localStorage, export
+healthcare-packs.js     RN / LPN / CNA / Allied question packs and role detection
 generator.js            Pure rule-based generation logic (browser + Node)
-tests/generator.test.js Node tests for the generator
+tests/                  Node tests for the generator and healthcare packs
 package.json            test / serve scripts (no dependencies)
 ```
 
